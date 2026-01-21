@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <h:head>
+        <title>Edit News - NIXO</title>
+
+        <style>
+            body {
+                margin: 0;
+                font-family: "Segoe UI", sans-serif;
+                background: radial-gradient(circle at top, #3a3a3a, #121212);
+                color: white;
+                padding: 40px;
+            }
+
+            .card {
+                width: 60%;
+                margin: auto;
+                padding: 25px;
+                background: rgba(255,255,255,0.1);
+                backdrop-filter: blur(12px);
+                border-radius: 18px;
+            }
+
+            input, textarea {
+                width: 100%;
+                padding: 10px;
+                border-radius: 10px;
+                border: none;
+                margin-top: 6px;
+                margin-bottom: 14px;
+                background: rgba(255,255,255,0.2);
+                color: white;
+            }
+
+            .back-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                margin-top: 18px;
+                padding: 10px 18px;
+                border-radius: 14px;
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 14px;
+                color: #9cc9ff;
+                background: rgba(255,255,255,0.08);
+                border: 1px solid rgba(255,255,255,0.18);
+                transition: all 0.25s ease;
+                width: fit-content;
+            }
+
+            .back-link:hover {
+                background: rgba(255,255,255,0.18);
+                color: white;
+                transform: translateX(-3px);
+            }
+
+            .back-link::before {
+                content: "←";
+                font-size: 16px;
+            }
+            .actions {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+
+        </style>
+
+        <script>
+            async function uploadFile(input) {
+                const file = input.files[0];
+                if (!file)
+                    return;
+
+                const preview = document.getElementById("imgPreviewEdit");
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = "block";
+
+                const fd = new FormData();
+                fd.append("file", file);
+
+                const res = await fetch("/Nixo/upload", {
+                    method: "POST",
+                    body: fd
+                });
+
+                let txt = await res.text();
+                console.log("UPLOAD RESPONSE:", txt);
+
+                let data;
+                try {
+                    data = JSON.parse(txt);
+                } catch (e) {
+                    alert("Upload failed: Server did not return JSON");
+                    return;
+                }
+
+
+                if (data.url) {
+                    document.getElementById("editForm:imageUrl").value = data.url;
+                } else {
+                    alert("Upload failed: " + data.error);
+                }
+            }
+        </script>
+
+    </h:head>
+
+    <h:body>
+
+        <f:metadata>
+            <f:event type="preRenderView" listener="#{newsEditBean.load}" />
+        </f:metadata>
+
+        <div class="card">
+            <h:form id="editForm">
+
+                <h2>Edit News</h2>
+
+                <label>Title</label>
+                <h:inputText value="#{newsEditBean.title}" />
+
+                <label>Content</label>
+                <h:inputTextarea value="#{newsEditBean.content}" rows="5"/>
+
+                <label>Change Image</label>
+                <input type="file" accept="image/*" onchange="uploadFile(this)" />
+
+                <small style="color:#ccc; display:block; margin-top:-6px; margin-bottom:10px;">
+                    Recommended: JPG/PNG/WebP • Max size: 10 MB • Preferred ratio: 3:4 (e.g., 900×1200 px)
+                </small>
+
+                <img id="imgPreviewEdit"
+                     src="#{newsEditBean.imageUrl}"
+                     style="width:100%;
+                     height:320px;
+                     object-fit:cover;
+                     border-radius:14px;
+                     margin-top:10px;
+                     border:1px solid rgba(255,255,255,0.25);
+                     box-shadow:0 4px 18px rgba(0,0,0,0.45);" />
+
+
+                <h:inputHidden id="imageUrl" value="#{newsEditBean.imageUrl}" />
+
+                <br/><br/>
+
+
+                <p>#{newsEditBean.message}</p>
+                <div class="actions">
+                    <h:commandButton value="Update" action="#{newsEditBean.update}" />
+                    <h:link outcome="/pages/feed.xhtml" styleClass="back-link">
+                        Back to Feed
+                    </h:link>
+                </div>
+
+
+            </h:form>
+        </div>
+
+    </h:body>
+</html>

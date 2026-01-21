@@ -12,7 +12,7 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 public class AdminResource {
 
-    @EJB
+    @EJB        
     private AdminBeanLocal admin;
 
     @GET

@@ -4,6 +4,7 @@
  */
 package com.nixo.entity;
 
+import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.persistence.Basic;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -77,6 +78,7 @@ public class RoleMaster implements Serializable {
         this.roleName = roleName;
     }
 
+    @JsonbTransient
     @XmlTransient
     public Collection<Users> getUsersCollection() {
         return usersCollection;
@@ -95,7 +97,7 @@ public class RoleMaster implements Serializable {
 
     @Override
     public boolean equals(Object object) {
-        // TODO: Warning - this method won't work in the case the id fields are not set
+
         if (!(object instanceof RoleMaster)) {
             return false;
         }
@@ -110,5 +112,5 @@ public class RoleMaster implements Serializable {
     public String toString() {
         return "com.nixo.entity.RoleMaster[ roleId=" + roleId + " ]";
     }
-    
+
 }

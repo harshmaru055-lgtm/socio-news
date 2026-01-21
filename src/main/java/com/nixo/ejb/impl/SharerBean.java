@@ -1,6 +1,5 @@
 package com.nixo.ejb.impl;
 
-
 import com.nixo.entity.News;
 import com.nixo.entity.Users;
 import jakarta.ejb.Stateless;
@@ -34,7 +33,9 @@ public class SharerBean implements SharerBeanLocal {
     @Override
     public void editNews(int newsId, String title, String content, String imageUrl) {
         News n = em.find(News.class, newsId);
-        if (n == null) return;
+        if (n == null) {
+            return;
+        }
 
         n.setTitle(title);
         n.setContent(content);
@@ -46,7 +47,9 @@ public class SharerBean implements SharerBeanLocal {
     @Override
     public void deleteNews(int newsId) {
         News n = em.find(News.class, newsId);
-        if (n != null) em.remove(n);
+        if (n != null) {
+            em.remove(n);
+        }
     }
 
     @Override
@@ -57,4 +60,10 @@ public class SharerBean implements SharerBeanLocal {
                 .setParameter("uid", sharerUserId)
                 .getResultList();
     }
+
+    @Override
+    public News findNewsById(int id) {
+        return em.find(News.class, id);
+    }
+
 }

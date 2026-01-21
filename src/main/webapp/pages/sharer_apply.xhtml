@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>Apply for Sharer - NIXO</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #3a3a3a, #121212);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .apply-container {
+            width: 520px;
+            max-width: 92%;
+            background: rgba(255,255,255,0.08);
+            border-radius: 22px;
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 40px 35px 30px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.65);
+            animation: fadeIn 0.6s ease;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            background: linear-gradient(90deg, #ffffff, #9cc9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #cfcfcf;
+            margin-bottom: 22px;
+        }
+
+        .status-box {
+            background: rgba(255,255,255,0.12);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #dcdcdc;
+            display: block;
+            text-align: left;
+            margin-bottom: 6px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            border-radius: 30px;
+            border: none;
+            background: linear-gradient(90deg, #ffffff, #9cc9ff);
+            color: black;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(160,200,255,0.8);
+        }
+
+        .msg {
+            margin-top: 12px;
+            color: #ff6b6b;
+            font-size: 13px;
+        }
+
+        .back-link {
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #9cc9ff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</h:head>
+
+<h:body>
+
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{roleBean.checkReceiverAccess}" />
+    </f:metadata>
+
+    <div class="apply-container">
+
+        <div class="title">Become a Sharer</div>
+        <div class="subtitle">Share news, insights, and updates with the NIXO community</div>
+
+        <h:form>
+
+            <div class="status-box">
+                Current status: #{sharerRequestViewBean.statusMessage}
+            </div>
+            
+            <h:panelGroup rendered="#{sharerRequestViewBean.canApply}">
+
+                <label for="reason">Why do you want to be a sharer?</label>
+
+                <h:inputTextarea id="reason"
+                                 value="#{sharerRequestViewBean.reason}"
+                                 rows="4"/>
+
+                <h:commandButton value="SUBMIT REQUEST"
+                                 styleClass="btn-submit"
+                                 action="#{sharerRequestViewBean.apply}"/>
+            </h:panelGroup>
+
+            <div class="msg">
+                #{sharerRequestViewBean.message}
+            </div>
+
+            <div class="back-link">
+                <h:link outcome="feed" value="Back to Feed"/>
+            </div>
+
+        </h:form>
+
+    </div>
+
+</h:body>
+</html>

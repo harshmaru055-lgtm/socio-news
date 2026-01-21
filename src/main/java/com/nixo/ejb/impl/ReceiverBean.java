@@ -1,8 +1,8 @@
 package com.nixo.ejb.impl;
 
-
 import com.nixo.entity.News;
 import com.nixo.entity.NewsLikes;
+import com.nixo.entity.NewsReport;
 import com.nixo.entity.Users;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
@@ -24,9 +24,16 @@ public class ReceiverBean implements ReceiverBeanLocal {
 
     @Override
     public List<News> searchNews(String keyword) {
+        String kw = (keyword == null ? "" : keyword.trim().toLowerCase());
+
         return em.createQuery(
-                "SELECT n FROM News n WHERE LOWER(n.title) LIKE :kw", News.class)
-                .setParameter("kw", "%" + keyword.toLowerCase() + "%")
+                "SELECT n FROM News n "
+                + "WHERE LOWER(n.title)   LIKE :kw "
+                + "   OR LOWER(n.content) LIKE :kw "
+                + "ORDER BY n.createdAt DESC",
+                News.class
+        )
+                .setParameter("kw", "%" + kw + "%")
                 .getResultList();
     }
 
@@ -43,14 +50,14 @@ public class ReceiverBean implements ReceiverBeanLocal {
                 .getResultList();
 
         if (!existing.isEmpty()) {
-            // remove like
+
             em.remove(existing.get(0));
             news.setLikes(news.getLikes() - 1);
             em.merge(news);
-            return false; // unliked
+            return false; 
         }
 
-        // add like
+
         NewsLikes nl = new NewsLikes();
         nl.setCreatedAt(new Date());
         nl.setUserId(user);
@@ -73,4 +80,42 @@ public class ReceiverBean implements ReceiverBeanLocal {
                 .setParameter("nid", newsId)
                 .getSingleResult().intValue();
     }
+
+    @Override
+    public void reportNews(Integer userId, Integer newsId) {
+
+        Long count = em.createQuery(
+                "SELECT COUNT(r) FROM NewsReport r WHERE r.news.id = :nid AND r.user.userId = :uid",
+                Long.class)
+                .setParameter("nid", newsId)
+                .setParameter("uid", userId)
+                .getSingleResult();
+
+        if (count > 0) {
+            return;
+        }
+
+        News news = em.find(News.class, newsId);
+        Users user = em.find(Users.class, userId);
+
+        NewsReport r = new NewsReport();
+        r.setNews(news);
+        r.setUser(user);
+
+        em.persist(r);
+    }
+
+    @Override
+    public boolean hasUserReported(int userId, int newsId) {
+        Long count = em.createQuery(
+                "SELECT COUNT(r) FROM NewsReport r "
+                + "WHERE r.news.id = :nid AND r.user.userId = :uid",
+                Long.class)
+                .setParameter("nid", newsId)
+                .setParameter("uid", userId)
+                .getSingleResult();
+
+        return count > 0;
+    }
+
 }

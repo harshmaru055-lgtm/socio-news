@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="jakarta.faces.facelets">
+
+    <h:head>
+        <title>NIXO Feed</title>
+
+        <style>
+            body {
+                margin: 0;
+                min-height: 100vh;
+                font-family: "Segoe UI", sans-serif;
+                background: radial-gradient(circle at top, #3a3a3a, #121212);
+                color: white;
+            }
+
+
+            .navbar {
+                position: fixed;
+                top: 14px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 92%;
+                height: 60px;
+                background: rgba(255,255,255,0.12);
+                backdrop-filter: blur(18px);
+                border-radius: 18px;
+                display: flex;
+                align-items: center;
+                padding: 0 20px;
+                box-shadow: 0 10px 35px rgba(0,0,0,0.6);
+                z-index: 1000;
+            }
+
+            .nav-left {
+                width: 10%;
+                font-size: 20px;
+                font-weight: 900;
+                letter-spacing: 2px;
+                background: linear-gradient(90deg,#ffffff,#9cc9ff);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            .nav-center {
+                width: 75%;
+            }
+            .nav-right {
+                width: 10%;
+                text-align: right;
+            }
+            .nav-menu {
+                width: 5%;
+                text-align: center;
+                cursor: pointer;
+            }
+
+            .search-bar {
+                width: 100%;
+                padding: 10px;
+                border-radius: 20px;
+                border: none;
+                background: rgba(255,255,255,0.2);
+                color: white;
+                text-align: center;
+            }
+
+            .search-btn {
+                padding: 10px 18px;
+                border-radius: 20px;
+                border: none;
+                background: linear-gradient(90deg,#ffffff,#9cc9ff);
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+
+            .menu-box {
+                position: absolute;
+                top: 70px;
+                right: 30px;
+                background: rgba(20,20,20,0.95);
+                border-radius: 14px;
+                padding: 12px;
+                display: none;
+                flex-direction: column;
+                min-width: 180px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+            }
+
+            .menu-item {
+                padding: 10px 12px;
+                border-radius: 10px;
+                color: white;
+                font-weight: bold;
+                cursor: pointer;
+                font-size: 14px;
+            }
+
+            .menu-item:hover {
+                background: rgba(255,255,255,0.4);
+            }
+            .menu-danger {
+                color: #ff9b9b;
+            }
+
+            /* FEED */
+            .feed {
+                margin-top: 110px;
+                padding-bottom: 120px;
+            }
+
+            .card {
+                width: 70%;
+                margin: 22px auto;
+                background: rgba(255,255,255,0.1);
+                backdrop-filter: blur(12px);
+                border-radius: 18px;
+                padding: 20px;
+                position: relative;
+            }
+
+            .card-meta {
+                font-size: 12px;
+                opacity: 0.8;
+                margin-top: 10px;
+            }
+
+            .action-bar {
+                position: absolute;
+                bottom: 12px;
+                right: 12px;
+                display: flex;
+                gap: 10px;
+            }
+
+            .like-pill,
+            .report-pill {
+                padding: 6px 12px;
+                border-radius: 18px;
+                border: none;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                background: rgba(255,255,255,0.12);
+                color: white;
+            }
+
+            .like-pill.active {
+                background: rgba(100,160,255,0.25);
+                color: #9cc9ff;
+            }
+
+            .report-pill.active {
+                background: rgba(255,80,80,0.25);
+                color: #ff9b9b;
+            }
+
+            .dots {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                cursor: pointer;
+            }
+
+            .card-menu {
+                position: absolute;
+                top: 36px;
+                right: 12px;
+                background: rgba(0,0,0,0.9);
+                border-radius: 10px;
+                display: none;
+                flex-direction: column;
+            }
+
+            .card-btn {
+                width: 100%;
+                padding: 10px 14px;     /* ⬅ bigger click area */
+                background: none;
+                border: none;
+                color: white;
+                font-size: 15px;       /* ⬅ readable size */
+                font-weight: 600;
+                text-align: left;
+                cursor: pointer;
+            }
+
+            .card-btn:hover {
+                background: rgba(255,255,255,0.2);
+                border-radius: 10px;
+            }
+
+            .card-btn.delete {
+                color: #ff9b9b;
+            }
+
+
+            .greeting {
+                position: fixed;
+                bottom: 18px;
+                left: 18px;
+                background: rgba(255,255,255,0.15);
+                padding: 10px 18px;
+                border-radius: 22px;
+                font-weight: 600;
+            }
+
+            .greeting a {
+                color: #9cc9ff;
+                text-decoration: none;
+            }
+
+            .floating-add {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                background: linear-gradient(90deg,#ffffff,#9cc9ff);
+                font-size: 28px;
+                border: none;
+                cursor: pointer;
+            }
+        </style>
+
+        <script>
+            function toggleMenu() {
+                const m = document.getElementById("navMenu");
+                m.style.display = m.style.display === "flex" ? "none" : "flex";
+            }
+            function toggleCard(id) {
+                const m = document.getElementById("card-" + id);
+                m.style.display = m.style.display === "flex" ? "none" : "flex";
+            }
+        </script>
+    </h:head>
+
+    <h:body>
+
+        <f:metadata>
+            <f:event type="preRenderView" listener="#{roleBean.checkLogin}" />
+        </f:metadata>
+
+        <h:form>
+
+            <div class="navbar">
+                <div class="nav-left">NIXO</div>
+
+                <div class="nav-center">
+                    <h:inputText value="#{newsFeedBean.searchText}" styleClass="search-bar"/>
+                </div>
+
+                <div class="nav-right">
+                    <h:commandButton value="Search" styleClass="search-btn"
+                                     action="#{newsFeedBean.search}"/>
+                </div>
+
+                <div class="nav-menu" onclick="toggleMenu()">⋮</div>
+
+                <div id="navMenu" class="menu-box">
+                    <h:panelGroup rendered="#{roleBean.receiver}">
+                        <h:link outcome="/pages/sharer_apply" styleClass="menu-item">
+                            Apply for Sharer
+                        </h:link>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{roleBean.admin}">
+                        <h:link outcome="admin_dashboard" styleClass="menu-item">
+                            Admin Dashboard
+                        </h:link>
+                    </h:panelGroup>
+
+                    <h:commandButton value="Logout"
+                                     action="#{roleBean.logout}"
+                                     styleClass="menu-item menu-danger"/>
+                </div>
+            </div>
+
+            <div class="feed">
+                <ui:repeat value="#{newsFeedBean.allNews}" var="n">
+
+                    <div class="card">
+                        <h3>#{n.title}</h3>
+
+                        <h:panelGroup rendered="#{not empty n.imageUrl}">
+                            <img src="#{n.imageUrl}"
+                                 style="width:100%;height:300px;object-fit:cover;border-radius:14px;" />
+                        </h:panelGroup>
+
+                        <p>#{n.content}</p>
+
+                        <div class="card-meta">
+                            By #{n.sharerId.name} | #{n.createdAt}
+                        </div>
+
+                        <div class="action-bar">
+                            <h:commandButton
+                                value="👍 #{n.likes}"
+                                styleClass="like-pill #{newsFeedBean.isLiked(n.id) ? 'active' : ''}"
+                                action="#{newsFeedBean.toggleLike(n.id)}"/>
+
+                            <h:commandButton
+                                value="⚠ Report"
+                                styleClass="report-pill #{newsFeedBean.isReported(n.id) ? 'active' : ''}"
+                                action="#{newsFeedBean.report(n.id)}"
+                                disabled="#{newsFeedBean.isReported(n.id)}"
+                                rendered="#{not roleBean.admin}"/>  
+                        </div>
+
+                        <h:panelGroup rendered="#{roleBean.admin or
+                                                  (roleBean.sharer and n.sharerId.userId eq roleBean.currentUser.userId)}">
+                            <div class="dots" onclick="toggleCard(#{n.id})">⋮</div>
+                            <div id="card-#{n.id}" class="card-menu">
+                                <h:commandButton value="Edit" action="#{newsFeedBean.goEdit(n.id)}" styleClass="card-btn"/>
+                                <h:commandButton value="Delete" action="#{newsFeedBean.delete(n.id)}" styleClass="card-btn delete"/>
+                            </div>
+                        </h:panelGroup>
+                    </div>
+
+                </ui:repeat>
+            </div>
+
+            <div class="greeting">
+                Hello,
+                <h:link value="#{roleBean.currentUserName}" outcome="/pages/profile.xhtml"/>
+            </div>
+
+            <h:panelGroup rendered="#{roleBean.admin or roleBean.sharer}">
+                <h:commandButton value="+" styleClass="floating-add"
+                                 action="/pages/add_news.xhtml"/>
+            </h:panelGroup>
+
+        </h:form>
+    </h:body>
+</html>

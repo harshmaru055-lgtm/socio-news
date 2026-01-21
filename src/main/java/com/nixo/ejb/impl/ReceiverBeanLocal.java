@@ -14,4 +14,9 @@ public interface ReceiverBeanLocal {
     boolean toggleLike(int userId, int newsId);
 
     int getUserLikeCountOnNews(int userId, int newsId);
+    
+    void reportNews(Integer userId, Integer newsId);
+    
+    boolean hasUserReported(int userId, int newsId);
+
 }

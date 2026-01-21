@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="jakarta.faces.facelets">
+
+    <h:head>
+        <title><ui:insert name="title">NIXO</ui:insert></title>
+
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background: #f4f6f9;
+            }
+
+            .navbar {
+                background: linear-gradient(90deg, #141e30, #243b55);
+                color: white;
+                padding: 15px 25px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+            }
+
+            .navbar h2 {
+                margin: 0;
+                font-size: 20px;
+            }
+
+            .nav-actions a,
+            .nav-actions button {
+                margin-left: 12px;
+                padding: 8px 14px;
+                border-radius: 6px;
+                border: none;
+                background: #ff9800;
+                color: black;
+                font-weight: bold;
+                cursor: pointer;
+                text-decoration: none;
+            }
+
+            .nav-actions a:hover,
+            .nav-actions button:hover {
+                background: #ffc107;
+            }
+
+            .container {
+                max-width: 900px;
+                margin: 20px auto;
+                padding: 0 15px;
+            }
+
+            .card {
+                background: white;
+                border-radius: 12px;
+                padding: 20px;
+                margin-bottom: 20px;
+                box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+            }
+
+            .btn {
+                padding: 6px 12px;
+                border-radius: 6px;
+                border: none;
+                cursor: pointer;
+                font-weight: bold;
+            }
+
+            .btn-like {
+                background: #e91e63;
+                color: white;
+            }
+            .btn-edit {
+                background: #2196f3;
+                color: white;
+            }
+            .btn-delete {
+                background: #f44336;
+                color: white;
+            }
+            .btn-submit {
+                background: #4caf50;
+                color: white;
+            }
+
+            input, textarea {
+                width: 100%;
+                padding: 8px;
+                border-radius: 6px;
+                border: 1px solid #ccc;
+            }
+        </style>
+    </h:head>
+
+    <h:body>
+
+        <div class="navbar">
+            <h2>👋 Hello #{roleBean.currentUserName}</h2>
+
+            <div class="nav-actions">
+
+                <h:panelGroup rendered="#{roleBean.receiver}">
+                    <h:link value="Apply" outcome="/pages/sharer_apply.xhtml"/>
+                </h:panelGroup>
+
+                <h:panelGroup rendered="#{roleBean.sharer or roleBean.admin}">
+                    <h:link value="Add News" outcome="/pages/add_news.xhtml"/>
+                </h:panelGroup>
+
+                <h:panelGroup rendered="#{roleBean.admin}">
+                    <h:link value="Admin" outcome="/pages/admin_dashboard.xhtml"/>
+                </h:panelGroup>
+
+                <h:commandButton value="Logout" action="#{roleBean.logout}"/>
+            </div>
+        </div>
+
+        <div class="container">
+            <ui:insert name="content"/>
+        </div>
+
+    </h:body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+<h:head>
+    <title>Reported News – NIXO Admin</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #3a3a3a, #121212);
+            color: white;
+        }
+
+
+        .navbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            height: 62px;
+            background: rgba(255,255,255,0.14);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            padding: 0 26px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+
+        .nav-left {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg,#ffffff,#9cc9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            gap: 34px;
+        }
+
+        .nav-center a,
+        .nav-center span {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0.7;
+            padding-bottom: 6px;
+        }
+
+        .nav-center a:hover {
+            opacity: 1;
+        }
+
+        .nav-center .active {
+            opacity: 1;
+            border-bottom: 2px solid #9cc9ff;
+        }
+
+        .nav-btn {
+            padding: 8px 18px;
+            border-radius: 22px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,80,80,0.35);
+        }
+
+
+        .admin-container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 130px auto 50px;
+            padding: 38px;
+            background: rgba(255,255,255,0.09);
+            border-radius: 26px;
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow: 0 30px 70px rgba(0,0,0,0.7);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 4px;
+            background: linear-gradient(90deg,#ffffff,#9cc9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #cfcfcf;
+            margin-bottom: 32px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 13px;
+            font-weight: 700;
+            color: #dddddd;
+            padding: 12px;
+        }
+
+        tbody tr {
+            background: rgba(255,255,255,0.08);
+            border-radius: 16px;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255,255,255,0.14);
+            transform: scale(1.005);
+        }
+
+        tbody td {
+            padding: 16px 12px;
+            font-size: 14px;
+        }
+
+        tbody tr td:first-child {
+            border-radius: 16px 0 0 16px;
+        }
+
+        tbody tr td:last-child {
+            border-radius: 0 16px 16px 0;
+        }
+
+
+        .action-btn {
+            padding: 7px 14px;
+            border-radius: 16px;
+            border: none;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .deactivate {
+            background: linear-gradient(90deg,#ff6b6b,#ff3b3b);
+            color: white;
+        }
+
+        .news-link {
+            color: #9cc9ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</h:head>
+
+<h:body>
+
+<f:metadata>
+    <f:event type="preRenderView" listener="#{roleBean.checkAdminAccess}" />
+</f:metadata>
+
+<h:form>
+
+
+    <div class="navbar">
+        <div class="nav-left">NIXO ADMIN</div>
+
+        <div class="nav-center">
+            <h:link value="Dashboard" outcome="/pages/admin_dashboard.xhtml"/>
+            <h:link value="Users" outcome="/pages/admin_users.xhtml"/>
+            <span class="active">Reported News</span>
+            <h:link value="Sharer Requests" outcome="/pages/admin_sharer_requests.xhtml"/>
+            <h:link value="Feed" outcome="/pages/feed.xhtml"/>
+        </div>
+
+        <div class="nav-right">
+            <h:commandButton value="Logout"
+                             action="#{roleBean.logout}"
+                             styleClass="nav-btn logout-btn"/>
+        </div>
+    </div>
+
+    <div class="admin-container">
+
+        <div class="title">Reported News</div>
+        <div class="subtitle">
+            News reported by users (highest reports first)
+        </div>
+
+        <h:dataTable value="#{adminReportedNewsBean.reportedNews}" var="r">
+
+            <h:column>
+                <f:facet name="header">Title</f:facet>
+                <h:link styleClass="news-link"
+                        value="#{r.news.title}"
+                        outcome="/pages/feed.xhtml">
+                    <f:param name="newsId" value="#{r.news.id}" />
+                </h:link>
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Posted By</f:facet>
+                #{r.news.sharerId.name}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Created</f:facet>
+                #{r.news.createdAt}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Likes</f:facet>
+                #{r.news.likes}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Reports</f:facet>
+                #{r.reportCount}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Actions</f:facet>
+                <h:commandButton value="Delete"
+                                 styleClass="action-btn deactivate"
+                                 action="#{adminReportedNewsBean.deleteNews(r.news.id)}"
+                                 onclick="return confirm('Delete this news permanently?');"/>
+            </h:column>
+
+        </h:dataTable>
+
+    </div>
+
+</h:form>
+
+</h:body>
+</html>

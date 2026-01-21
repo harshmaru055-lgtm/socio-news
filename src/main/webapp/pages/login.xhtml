@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+    <head>
+        <title>Login - NIXO</title>
+        <meta charset="UTF-8"/>
+
+        <style>
+            body {
+                margin: 0;
+                height: 100vh;
+                font-family: "Segoe UI", sans-serif;
+                background: radial-gradient(circle at top, #3a3a3a, #121212);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+            }
+
+            .login-card {
+                width: 380px;
+                background: rgba(255,255,255,0.08);
+                border-radius: 20px;
+                backdrop-filter: blur(18px);
+                -webkit-backdrop-filter: blur(18px);
+                border: 1px solid rgba(255,255,255,0.2);
+                padding: 40px 35px;
+                box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+                animation: fadeIn 0.8s ease;
+            }
+
+            .title {
+                text-align: center;
+                font-size: 28px;
+                font-weight: 700;
+                margin-bottom: 8px;
+                letter-spacing: 1px;
+            }
+
+            .subtitle {
+                text-align: center;
+                font-size: 13px;
+                color: #cfcfcf;
+                margin-bottom: 30px;
+            }
+
+            label {
+                font-size: 13px;
+                color: #dcdcdc;
+            }
+
+            input {
+                width: 100%;
+                padding: 10px;
+                border-radius: 8px;
+                border: none;
+                outline: none;
+                margin-top: 6px;
+                margin-bottom: 16px;
+                background: rgba(255,255,255,0.15);
+                color: white;
+            }
+
+            input::placeholder {
+                color: #cccccc;
+            }
+
+            .btn-login {
+                width: 100%;
+                padding: 12px;
+                border-radius: 30px;
+                border: none;
+                background: linear-gradient(90deg, #ffffff, #9cc9ff);
+                color: black;
+                font-weight: bold;
+                letter-spacing: 1px;
+                cursor: pointer;
+                margin-top: 10px;
+                transition: 0.3s ease;
+            }
+
+            .btn-login:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 0 20px rgba(160,200,255,0.8);
+            }
+
+            .register-link {
+                text-align: center;
+                margin-top: 18px;
+                font-size: 13px;
+                color: #d0d0d0;
+            }
+
+            .register-link a {
+                color: #9cc9ff;
+                text-decoration: none;
+                font-weight: bold;
+            }
+
+            .register-link a:hover {
+                text-decoration: underline;
+            }
+
+            #msg {
+                text-align: center;
+                margin-top: 12px;
+                color: #ff6b6b;
+                font-size: 13px;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.97);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+        </style>
+
+        <script type="text/javascript">
+            async function doLogin(event) {
+                event.preventDefault();
+
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value.trim();
+                const msgBox = document.getElementById("msg");
+
+                msgBox.innerHTML = "";
+
+                if (!email || !password) {
+                    msgBox.innerHTML = "Please enter email and password.";
+                    return;
+                }
+                if (!email.includes('@')) {
+                    msgBox.innerHTML = "Invalid Email";
+                    return;
+                }
+
+                try {
+                    const response = await fetch("/Nixo/api/auth/login", {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({
+                            email: email,
+                            password: password,
+                            rememberMe: false
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+
+                        if (data.token) {
+                            if (data.user.roleName) {
+                                const role = data.user.roleName.toLowerCase();
+                                if (role === "admin") {
+                                    window.location.href = "/Nixo/pages/admin_dashboard.xhtml";
+                                } else {
+                                    window.location.href = "/Nixo/pages/feed.xhtml";
+                                }
+                            } else {
+                                msgBox.innerHTML = "Invalid credentials";
+                            }
+                        } else {
+                            msgBox.innerHTML = "Invalid credentials";
+                        }
+
+                    } else {
+                        msgBox.innerHTML = "Invalid credentials";
+                    }
+
+                } catch (error) {
+                    msgBox.innerHTML = "Server error. Try again later.";
+                    console.error(error);
+                }
+            }
+        </script>
+    </head>
+
+    <body>
+
+        <div class="login-card">
+
+            <div class="title">NIXO</div>
+            <div class="subtitle">Secure News Platform Login</div>
+
+            <form onsubmit="doLogin(event)">
+
+                <label>Email</label>
+                <input type="text" id="email" placeholder="Enter your email"/>
+
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter your password"/>
+
+                <button type="submit" class="btn-login">LOGIN</button>
+
+            </form>
+
+            <div class="register-link">
+                New user?
+                <a href="register.xhtml">Create an account</a>
+            </div>
+
+            <p id="msg"></p>
+
+        </div>
+
+    </body>
+</html>

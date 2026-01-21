@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+<h:head>
+    <title>NIXO | Welcome</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #3a3a3a, #121212);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        
+        .glass-card {
+            width: 900px;
+            max-width: 95%;
+            height: 520px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 25px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.6);
+            display: flex;
+            overflow: hidden;
+            animation: fadeIn 1.3s ease;
+        }
+
+
+        .left-panel {
+            flex: 1.2;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            animation: slideLeft 1.4s ease;
+        }
+
+        .brand {
+            font-size: 64px;
+            font-weight: 800;
+            letter-spacing: 6px;
+            background: linear-gradient(90deg, #ffffff, #a0cfff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tagline {
+            margin-top: 15px;
+            font-size: 20px;
+            color: #dcdcdc;
+            line-height: 1.4;
+        }
+
+        .features {
+            margin-top: 35px;
+            font-size: 15px;
+            color: #cfcfcf;
+            line-height: 2;
+        }
+
+
+        .right-panel {
+            flex: 1;
+            background: rgba(0,0,0,0.35);
+            padding: 60px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: slideRight 1.4s ease;
+        }
+
+        .welcome-text {
+            font-size: 26px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .sub-text {
+            font-size: 14px;
+            color: #bbbbbb;
+            text-align: center;
+            margin-bottom: 35px;
+            line-height: 1.6;
+        }
+
+
+        .get-started-btn {
+            padding: 14px 34px;
+            font-size: 16px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(90deg, #ffffff, #9cc9ff);
+            color: black;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 0 25px rgba(160,200,255,0.7);
+            transition: 0.4s ease;
+        }
+
+        .get-started-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0 45px rgba(160,200,255,1);
+        }
+
+
+        .orb {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.6;
+            animation: float 10s infinite linear;
+        }
+
+        .orb.one {
+            background: #5dade2;
+            top: 10%;
+            left: 15%;
+        }
+
+        .orb.two {
+            background: #af7ac5;
+            bottom: 10%;
+            right: 15%;
+            animation-delay: 5s;
+        }
+
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes slideLeft {
+            from { opacity: 0; transform: translateX(-80px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideRight {
+            from { opacity: 0; transform: translateX(80px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes float {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-60px); }
+        }
+
+    </style>
+</h:head>
+
+<h:body>
+
+
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+
+
+    <div class="glass-card">
+
+
+        <div class="left-panel">
+            <div class="brand">NIXO</div>
+            <div class="tagline">
+                A Next-Gen News Sharing Platform<br/>
+                Built with Intelligence and Security
+            </div>
+
+            <div class="features">
+                <ul>
+                    <li>Role-Based Access (Admin, Sharer, Receiver)</li>
+                    <li>Secure JWT Authentication</li>
+                    <li>Real-Time Feed with Like and Report</li>
+                    <li>Admin Moderation System</li>
+                    <li>Fully Dynamic and Scalable</li>
+                </ul>
+            </div>
+        </div>
+
+
+        <div class="right-panel">
+            <div class="welcome-text">Welcome to NIXO</div>
+
+            <div class="sub-text">
+                Experience a premium modern platform where<br/>
+                news flows securely, instantly and intelligently.
+            </div>
+
+
+            <h:button value="GET STARTED"
+                      styleClass="get-started-btn"
+                      outcome="/pages/login.xhtml"/>
+        </div>
+
+    </div>
+
+</h:body>
+</html>

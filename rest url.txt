@@ -1,0 +1,53 @@
+# NIXO REST API (quick reference)
+
+Base URL: http://localhost:8080/<app>/api
+
+## Auth
+POST /auth/register
+Body:
+{ "name":"Demo", "email":"demo@example.com", "password":"pass123" }
+Returns: 201 Created -> Users JSON
+
+POST /auth/login
+Body:
+{ "email":"demo@example.com", "password":"pass123" }
+Returns: 200 -> Users JSON (TODO: change to token later)
+
+## Users
+GET /auth/user/{id}
+GET /auth/users
+
+## News
+GET /news
+GET /news/{id}
+GET /news/{id}/likes
+GET /news/search?q=keyword
+GET /news/sharer/{userId}
+POST /news
+Body:
+{ "sharerUserId": 3, "title":"...", "content":"...", "imageUrl":"" }
+PUT /news/{id}
+DELETE /news/{id}
+POST /news/{newsId}/like/{userId}   -> toggles like, returns boolean
+
+## Sharer Requests
+POST /sharer-requests/apply
+Body:
+{ "userId": 5, "reason":"I want to share" }
+GET /sharer-requests/status/{userId}
+GET /sharer-requests/pending
+POST /sharer-requests/{id}/approve
+POST /sharer-requests/{id}/reject
+
+## Admin
+POST /admin/users/{userId}/activate
+POST /admin/users/{userId}/deactivate
+POST /admin/users/{userId}/role/{roleId}
+
+---
+
+Notes:
+- All endpoints return JSON.
+- `role_id` convention: 1=admin, 2=sharer, 3=receiver.
+- Later: /auth/login will return a JWT (see "Security plan").
+

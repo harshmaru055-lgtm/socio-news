@@ -14,4 +14,7 @@ public interface SharerBeanLocal {
     void deleteNews(int newsId);
 
     List<News> getSharerNews(int sharerUserId);
+    
+    News findNewsById(int id);
+
 }

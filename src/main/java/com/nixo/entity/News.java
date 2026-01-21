@@ -37,7 +37,7 @@ import java.util.Date;
 @Table(name = "news")
 @XmlRootElement
 @NamedQueries({
-    @NamedQuery(name = "News.findAll", query = "SELECT n FROM News n"),
+    @NamedQuery(name = "News.findAll", query = "SELECT n FROM News n ORDER BY n.createdAt DESC"),
     @NamedQuery(name = "News.findById", query = "SELECT n FROM News n WHERE n.id = :id"),
     @NamedQuery(name = "News.findByTitle", query = "SELECT n FROM News n WHERE n.title = :title"),
     @NamedQuery(name = "News.findByImageUrl", query = "SELECT n FROM News n WHERE n.imageUrl = :imageUrl"),
@@ -81,6 +81,7 @@ public class News implements Serializable {
     private Users sharerId;
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "newsId")
     private Collection<NewsLikes> newsLikesCollection;
+
 
     public News() {
     }
@@ -179,7 +180,7 @@ public class News implements Serializable {
 
     @Override
     public boolean equals(Object object) {
-        // TODO: Warning - this method won't work in the case the id fields are not set
+
         if (!(object instanceof News)) {
             return false;
         }
